@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Software Estrutural Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --primary-hover: #1d4ed8; --bg-color: #f8fafc; --sidebar-bg: #0f172a; --card-bg: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border-color: #e2e8f0; }
+        body { font-family: 'Inter', sans-serif; margin: 0; display: flex; height: 100vh; background-color: var(--bg-color); color: var(--text-main); }
+        .sidebar { width: 280px; background-color: var(--sidebar-bg); color: white; padding: 30px 0; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; font-size: 20px; font-weight: 700; color: #38bdf8; margin-bottom: 40px; }
+        .menu-btn { width: 100%; padding: 16px 30px; border: none; background: none; color: #94a3b8; text-align: left; cursor: pointer; font-size: 15px; font-weight: 500; transition: 0.3s; border-left: 4px solid transparent; }
+        .menu-btn:hover, .menu-btn.active { background-color: #1e293b; color: white; border-left-color: #38bdf8; }
+        .main { flex: 1; padding: 50px; overflow-y: auto; }
+        .card { background: var(--card-bg); padding: 40px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); max-width: 750px; margin: auto; border: 1px solid var(--border-color); }
+        h2.titulo-secao { margin-top: 0; font-size: 24px; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;}
+        .form-row { display: flex; gap: 24px; margin-bottom: 20px; }
+        .form-group { flex: 1; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); text-transform: uppercase;}
+        input { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 15px; background-color: #f8fafc; box-sizing: border-box;}
+        button.calc-btn { width: 100%; padding: 16px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button.calc-btn:hover { background-color: var(--primary-hover); }
+        .res-box { margin-top: 30px; display: none; padding: 25px; background: #eff6ff; border-radius: 12px; border: 1px solid #bfdbfe; }
+        .badge { background: #10b981; color: white; padding: 6px 12px; border-radius: 6px; font-size: 16px; font-weight: 700; display: inline-block; }
+        .btn-salvar { background-color: #0f172a; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px; font-weight: bold; width: 100%; }
+        .btn-salvar:hover { background-color: #334155; }
+        .secao { display: none; } .secao.ativa { display: block; }
+        .detalhes { font-family: monospace; font-size: 14px; margin: 15px 0; color: #334155; line-height: 1.6; background: rgba(255,255,255,0.6); padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>ESTRUTURAL.IO</h2>
+        <button class="menu-btn active" onclick="mudarAba('laje', this)">1. Dimensionar Laje</button>
+        <button class="menu-btn" onclick="mudarAba('viga', this)">2. Dimensionar Viga</button>
+        <button class="menu-btn" onclick="mudarAba('pilar', this)">3. Dimensionar Pilares</button>
+        <button class="menu-btn" onclick="mudarAba('fundacao', this)">4. Dimensionar Fundação</button>
+    </div>
+
+    <div class="main">
+        <div class="card">
+            
+            <div id="aba-laje" class="secao ativa">
+                <h2 class="titulo-secao">Lajes Maciças</h2>
+                <div class="form-row">
+                    <div class="form-group"><label>Menor Vão lx (m)</label><input type="number" id="l-lx" value="3.0"></div>
+                    <div class="form-group"><label>Maior Vão ly (m)</label><input type="number" id="l-ly" value="4.0"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Carga (kN/m²)</label><input type="number" id="l-q" value="5.0"></div>
+                    <div class="form-group"><label>Espessura h (cm)</label><input type="number" id="l-h" value="10"></div>
+                </div>
+                <button class="calc-btn" onclick="calcular('laje')">Processar Laje</button>
+            </div>
+
+            <div id="aba-viga" class="secao">
+                <h2 class="titulo-secao">Vigas de Concreto Armado</h2>
+                <div class="form-row">
+                    <div class="form-group"><label>Vão (m)</label><input type="number" id="v-vao" value="5.0"></div>
+                    <div class="form-group"><label>Carga (kN/m)</label><input type="number" id="v-q" value="25.0"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>bw (cm)</label><input type="number" id="v-bw" value="20"></div>
+                    <div class="form-group"><label>h (cm)</label><input type="number" id="v-h" value="50"></div>
+                </div>
+                <button class="calc-btn" onclick="calcular('viga')">Processar Viga</button>
+            </div>
+
+            <div id="aba-pilar" class="secao">
+                <h2 class="titulo-secao">Pilares (Compressão Simples)</h2>
+                <div class="form-row">
+                    <div class="form-group"><label>Altura Equivalente (m)</label><input type="number" id="p-le" value="3.0"></div>
+                    <div class="form-group"><label>Carga Axial Nk (kN)</label><input type="number" id="p-nk" value="800"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Dimensão b (cm)</label><input type="number" id="p-b" value="20"></div>
+                    <div class="form-group"><label>Dimensão h (cm)</label><input type="number" id="p-h" value="30"></div>
+                </div>
+                <button class="calc-btn" onclick="calcular('pilar')">Processar Pilar</button>
+            </div>
+
+            <div id="aba-fundacao" class="secao">
+                <h2 class="titulo-secao">Sapatas Isoladas</h2>
+                <div class="form-row">
+                    <div class="form-group"><label>Carga do Pilar Nk (kN)</label><input type="number" id="f-nk" value="1000"></div>
+                    <div class="form-group"><label>Tensão Solo (kPa)</label><input type="number" id="f-solo" value="200"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Pilar Lado A (cm)</label><input type="number" id="f-pa" value="20"></div>
+                    <div class="form-group"><label>Pilar Lado B (cm)</label><input type="number" id="f-pb" value="40"></div>
+                </div>
+                <button class="calc-btn" onclick="calcular('fundacao')">Processar Fundação</button>
+            </div>
+
+            <div id="resultado" class="res-box">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4 id="res-titulo" style="margin: 0; color: #1e3a8a;">Relatório</h4>
+                    <span class="badge" id="res-principal"></span>
+                </div>
+                
+                <div id="detalhes" class="detalhes"></div>
+                
+                <button class="btn-salvar" onclick="salvarBanco()">💾 Salvar Projeto no Banco de Dados</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let ultimoCalculo = {}; 
+        let moduloAtual = "Laje";
+
+        function mudarAba(id, btn) {
+            document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('aba-' + id).classList.add('ativa');
+            btn.classList.add('active');
+            document.getElementById('resultado').style.display = 'none';
+            moduloAtual = id.charAt(0).toUpperCase() + id.slice(1);
+        }
+
+        async function calcular(tipo) {
+            let payload = {};
+            let fck_padrao = 25;
+
+            if(tipo === 'laje') {
+                payload = { lx: parseFloat(document.getElementById('l-lx').value), ly: parseFloat(document.getElementById('l-ly').value), carga: parseFloat(document.getElementById('l-q').value), h: parseFloat(document.getElementById('l-h').value), fck: fck_padrao };
+            } else if(tipo === 'viga') {
+                payload = { vao: parseFloat(document.getElementById('v-vao').value), carga: parseFloat(document.getElementById('v-q').value), bw: parseFloat(document.getElementById('v-bw').value), h: parseFloat(document.getElementById('v-h').value), fck: fck_padrao };
+            } else if(tipo === 'pilar') {
+                payload = { le: parseFloat(document.getElementById('p-le').value), nk: parseFloat(document.getElementById('p-nk').value), b: parseFloat(document.getElementById('p-b').value), h: parseFloat(document.getElementById('p-h').value), fck: fck_padrao };
+            } else if(tipo === 'fundacao') {
+                payload = { nk: parseFloat(document.getElementById('f-nk').value), sigma_adm: parseFloat(document.getElementById('f-solo').value), pilar_a: parseFloat(document.getElementById('f-pa').value), pilar_b: parseFloat(document.getElementById('f-pb').value), fck: fck_padrao };
+            }
+
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/calcular_${tipo}`, { 
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) 
+                });
+                const data = await res.json();
+
+                if (data.erro) {
+                    alert("ERRO DE DIMENSIONAMENTO: " + data.erro);
+                    return;
+                }
+
+                document.getElementById('res-titulo').innerText = "Relatório - " + moduloAtual;
+                document.getElementById('res-principal').innerText = data.resultado_principal;
+                document.getElementById('detalhes').innerHTML = data.passo_a_passo.join("<br>");
+                document.getElementById('resultado').style.display = 'block';
+
+                ultimoCalculo = {
+                    elemento: moduloAtual,
+                    resultado_as: data.resultado_principal,
+                    detalhes: data.passo_a_passo.join(" | ")
+                };
+
+            } catch (error) {
+                alert("Erro ao conectar com o servidor Python. O terminal está rodando?");
+            }
+        }
+
+        async function salvarBanco() {
+            const res = await fetch("http://127.0.0.1:8000/salvar_projeto", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(ultimoCalculo)
+            });
+            const data = await res.json();
+            if (data.sucesso) {
+                alert(`✅ Sucesso! O cálculo de ${ultimoCalculo.elemento} foi salvo no banco de dados SQLite.`);
+            }
+        }
+    </script>
+</body>
+</html>
